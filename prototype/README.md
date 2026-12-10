@@ -8,8 +8,8 @@ built and running in this folder, and [PROPOSED] marks what is part of the cloud
 Hatch is the food delivery platform designed in the group report. Customers browse restaurants, order and track the
 order; restaurants accept and prepare orders; couriers claim and deliver them; admins see all orders and users.
 
-This folder is the Phase 3 prototype: a simplified, local version of the proposed architecture in **exactly three
-Docker Compose containers** (one Nginx frontend, one backend, one PostgreSQL database), matching report Section 5. It
+This folder is the Phase 3 prototype: a simplified, local version of the proposed architecture in exactly three
+Docker Compose containers (one Nginx frontend, one backend, one PostgreSQL database), matching report Section 5. It
 shows (1) service communication, browser → Nginx → backend → PostgreSQL, (2) data that survives
 `docker compose down` / `up`, and (3) a real, checkable control for each security area where the report allows one.
 
@@ -18,7 +18,7 @@ Every requirement has a thin but real slice [PROTOTYPE]: register and sign in (F
 updates (FR4), courier claims a delivery (FR5), tracking with a timestamped status history (FR6), courier pickup and
 delivery (FR7), read-only admin views (FR8). There is no payment step (A6).
 
-**Image credits.** Restaurant and dish photos are free-licence stock photos (Unsplash License and Pexels License),
+Restaurant and dish photos are free-licence stock photos (Unsplash License and Pexels License),
 bundled inside the frontend image and served by Nginx from `/images/`. They illustrate the dishes; they are not
 photos of real restaurants (the restaurants are fictional). Photographers, sources, licences and alt text:
 [`frontend/public/images/CREDITS.md`](frontend/public/images/CREDITS.md).
@@ -53,7 +53,7 @@ photos of real restaurants (the restaurants are fictional). Photographers, sourc
 | Message queue and notification worker | None (`order_events` table records every status change) | Not implemented |
 | Secrets manager | Compose file-based secrets under `/run/secrets` | Simplified |
 
-**Proposed only, not in the prototype [PROPOSED]:** DNS, CDN and WAF, cloud load balancer with TLS, multiple
+Proposed only, not in the prototype [PROPOSED]: DNS, CDN and WAF, cloud load balancer with TLS, multiple
 backend replicas across availability zones and automatic scaling, managed database standby replica and failover,
 Redis cache, object storage, message queue and notification worker, secrets manager with rotation, IAM, central
 monitoring and logging service, backups and recovery, payment provider, maps API, SMS and email.
@@ -75,9 +75,9 @@ changes, and digest pinning are [PROPOSED].
 
 ## A.3 Prerequisites
 
-- Docker Desktop (Windows 10/11 or macOS) or Docker Engine (Linux), running, with **Compose v2** (`docker compose version`).
+- Docker Desktop (Windows 10/11 or macOS) or Docker Engine (Linux), running, with Compose v2 (`docker compose version`).
 - About 1 GB free disk space for images.
-- **Internet access for the first build**: Docker pulls the four base images, and the frontend build stage runs
+- Internet access for the first build: Docker pulls the four base images, and the frontend build stage runs
   `npm ci` to download the npm packages pinned in `frontend/package-lock.json`. After that the app runs offline;
   nothing is loaded from other sites at runtime.
 - Free host port 8080 (or any other port, see A.4 step 3).
@@ -87,7 +87,7 @@ changes, and digest pinning are [PROPOSED].
 
 All commands run in this folder (`prototype/`). PowerShell is shown first, Git Bash/Linux/macOS second.
 
-1. **Generate the secrets** (random database passwords and token key in `secrets/*.txt`; values are never printed;
+1. Generate the secrets (random database passwords and token key in `secrets/*.txt`; values are never printed;
    existing files are kept unless you add `-Force` / `--force`):
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\generate-secrets.ps1
@@ -95,35 +95,35 @@ All commands run in this folder (`prototype/`). PowerShell is shown first, Git B
    ```bash
    sh scripts/generate-secrets.sh
    ```
-2. **Create `.env`** from the template (only if `.env` doesn't exist yet; these commands won't overwrite one):
+2. Create `.env` from the template (only if `.env` doesn't exist yet; these commands won't overwrite one):
    ```powershell
    if (-not (Test-Path .env)) { Copy-Item .env.example .env }
    ```
    ```bash
    [ -f .env ] || cp .env.example .env
    ```
-3. **Port (only if 8080 is taken).** The app is published on `127.0.0.1:8080`. If another program already uses
+3. Change the port only if 8080 is taken. The app is published on `127.0.0.1:8080`. If another program already uses
    8080, add `HATCH_HTTP_PORT=8081` (or any free port) to `.env` and use that port in every URL below. The app is
    always bound to localhost only.
-4. **Build and start:**
+4. Build and start:
    ```powershell
    docker compose up -d --build
    ```
    The first build takes a few minutes. Startup order is enforced by healthchecks: `db` → `backend` → `frontend`.
-5. **Open** <http://localhost:8080> (or `http://localhost:<HATCH_HTTP_PORT>`).
+5. Open <http://localhost:8080> (or `http://localhost:<HATCH_HTTP_PORT>`).
 
 Stop and start again:
 
 | Command | Effect |
 |---|---|
-| `docker compose down` | Stops and removes the containers. **Data is kept** in the `pgdata` volume. |
+| `docker compose down` | Stops and removes the containers. Data is kept in the `pgdata` volume. |
 | `docker compose up -d` | Starts again with the same data. |
 | `docker compose down -v` | **Deletes the `pgdata` volume and every account and order in it.** Use only for a clean start. |
 
 ### Demo accounts
 
 The backend creates these on its first start (when the `users` table is empty). All share the demo password set
-as `DEMO_PASSWORD` in `.env.example`. That password is **public by design and for the demo only**: the one-click
+as `DEMO_PASSWORD` in `.env.example`. That password is public by design and for the demo only: the one-click
 "Demo sign-in" buttons on the sign-in page use it, so it is built into the browser bundle. It protects nothing
 real. The real secrets (database passwords, token key) are only in `secrets/*.txt` and never reach the frontend.
 
@@ -195,26 +195,26 @@ illegal transition (409), are automated in the repository's `tests/smoke_test.py
 | Image vulnerabilities | Docker Official Images and the NGINX-maintained image only; pinned tags, never `latest`; slim/alpine bases; multi-stage builds (the Node build stage and the Python build stage are discarded); pinned Python packages; npm packages pinned by a committed lockfile and installed with `npm ci`; `.dockerignore` (`frontend/Dockerfile`, `backend/Dockerfile`, `backend/requirements.txt`, `frontend/package-lock.json`) | Image scanning in CI, scheduled rebuilds on base-image updates, digest pinning |
 | Data protection | Parameterized SQL only; input validation with length limits (Pydantic, plus database `CHECK` constraints); totals computed by the backend from menu prices; backend uses `app_user` (no superuser, no DDL, only the table rights it needs); no card data stored; Nginx security headers and a strict Content Security Policy (photos are bundled and served from the same origin, so `img-src 'self' data:` needs no outside host; image paths are constrained to `/images/...` by a database `CHECK`) (`backend/app/`, `db/init/`, `frontend/nginx.conf`) | TLS in transit, encryption at rest, data kept in a Canadian region (A7) |
 | Logging and monitoring | Nginx JSON access log and backend JSON request log to stdout (no tokens, passwords or query strings); healthchecks on all three services; `order_events` audit trail of every status change (`frontend/nginx.conf`, `backend/app/logging.py`, `db/init/02-schema.sql`) | Central monitoring and logging, activity log monitoring, intrusion detection |
-| Backup and recovery | **Not implemented in the prototype** (report Section 7.3). Data persists only on the `pgdata` volume; `docker compose down -v` or losing the volume loses the data. | Standby replica with automatic failover, scheduled backups to object storage |
+| Backup and recovery | Not implemented in the prototype (report Section 7.3). Data persists only on the `pgdata` volume; `docker compose down -v` or losing the volume loses the data. | Standby replica with automatic failover, scheduled backups to object storage |
 | Resource isolation | CPU, memory and process (`pids`) limits on every service; separate `frontend_net` and internal `backend_net` (`compose.yaml`) | Security groups, separate subnets, per-service database accounts |
 
 ## A.7 Limitations
 
-- **Single host.** Everything runs on one machine, so node failure, automatic scaling, failover and geographic
-  redundancy cannot be demonstrated.
-- **One backend instance** (report Section 7.2). If it stops, the API is down until Docker restarts it
+- Everything runs on one machine, so node failure, automatic scaling, failover and geographic redundancy cannot be
+  demonstrated.
+- The prototype has one backend instance (report Section 7.2). If it stops, the API is down until Docker restarts it
   (`restart: unless-stopped`). The five backend services share one process and one database account.
-- **No standby database and no backups** (report Section 7.3). Losing the `pgdata` volume, or running
+- The database has no standby and no backups (report Section 7.3). Losing the `pgdata` volume, or running
   `docker compose down -v`, loses all data.
-- **No TLS.** Plain HTTP on localhost only; tokens would need TLS on any real network.
-- **Payment is simulated.** There is no payment step; an order is placed without payment (A6). No card data is stored.
-- **No real courier location or maps.** Tracking shows status and timestamps and refreshes by polling; the arrival
-  range is the restaurant's fixed preparation-and-delivery window, not a live estimate.
-- **No notifications** (no SMS, email or push; no message queue). Screens poll for changes.
-- **Demo data and demo password.** Seeded restaurants and accounts; the demo password is public (A.4).
-- **No caching, object storage, CDN or WAF.** The restaurant and dish photos are a fixed set of stock files baked into
-  the frontend image; there are no uploads, and changing a photo means rebuilding the frontend image.
-- **Not load tested.** Resource limits are set, but performance under real traffic is not measured.
+- Traffic is plain HTTP on localhost only. Tokens would need TLS on any real network.
+- An order is placed without a payment step (A6), and no card data is stored.
+- Tracking shows status and timestamps and refreshes by polling. It has no courier location or map, and the arrival
+  range is the restaurant's fixed preparation and delivery window.
+- No SMS, email or push notifications are sent, and there is no message queue. Screens poll for changes.
+- The restaurants and accounts are seeded demo data, and the demo password is public (A.4).
+- Caching, object storage, the CDN and the WAF are left out. The restaurant and dish photos are a fixed set of stock
+  files built into the frontend image, so there are no uploads and changing a photo means rebuilding that image.
+- Resource limits are set, but the prototype was not load tested.
 
 ## Files
 
