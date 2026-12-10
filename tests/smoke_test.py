@@ -68,7 +68,7 @@ CHECKS = [
     ("403-REST", "Restaurant cannot change another restaurant's order", False),
     ("CANCEL", "Owner cancels a placed order; cancelling again is 409", False),
     ("S8-6", "JSON logs (Nginx step 2, backend steps 3-4) without tokens or passwords", True),
-    ("NET-5432", "db publishes no port; host port 5432 is closed; only frontend on 127.0.0.1:8080", True),
+    ("NET-5432", "db publishes no port; host port 5432 is closed; only frontend on 127.0.0.1:<HATCH_HTTP_PORT>", True),
     ("PRIV-UID", "docker compose exec backend id -u is not 0", True),
     ("SECRETS", "No real secret in prototype/ (excluding secrets/ and .env)", False),
     ("S8-5", "Order persists across docker compose down / up -d", True),

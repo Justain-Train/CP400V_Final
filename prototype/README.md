@@ -94,12 +94,12 @@ All commands run in this folder (`prototype/`). PowerShell is shown first, Git B
    ```bash
    sh scripts/generate-secrets.sh
    ```
-2. **Create `.env`** from the template:
+2. **Create `.env`** from the template (only if `.env` doesn't exist yet; these commands won't overwrite one):
    ```powershell
-   Copy-Item .env.example .env
+   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
    ```
    ```bash
-   cp .env.example .env
+   [ -f .env ] || cp .env.example .env
    ```
 3. **Port (only if 8080 is taken).** The app is published on `127.0.0.1:8080`. If another program already uses
    8080, add `HATCH_HTTP_PORT=8081` (or any free port) to `.env` and use that port in every URL below. The app is
@@ -163,6 +163,8 @@ Notes: Nginx strips the `/api` prefix before proxying, so backend log paths have
 them before step 5's `down`.
 
 **Additional checks (security and isolation)**
+
+Run these in PowerShell. In Git Bash, prefix commands that pass container paths (such as `/srv/x` or `/run/secrets`) with `MSYS_NO_PATHCONV=1`, or Git Bash rewrites them into Windows paths.
 
 | Check | Command | Expected result |
 |---|---|---|
