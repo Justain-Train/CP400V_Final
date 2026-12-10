@@ -26,7 +26,7 @@ const row = (page, id) => page.locator(`[data-flip-id="${id}"]`);
 async function overflowX(page) { return page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1); }
 async function smallTargets(page) {
   return page.evaluate(() => [...document.querySelectorAll("main button, main a, main select, main summary")]
-    .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 44 || r.width < 44) && !e.closest("p"); })
+    .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 44 || r.width < 44) && !e.closest("p") && !(e.tagName === "A" && getComputedStyle(e).display === "inline"); }) // inline links in a sentence are exempt (WCAG 2.5.8)
     .map((e) => `${e.tagName}:${(e.textContent || "").trim().slice(0, 30)}:${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`));
 }
 

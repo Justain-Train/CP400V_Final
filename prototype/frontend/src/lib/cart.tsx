@@ -15,6 +15,8 @@ export interface CartLine {
   /** Display only; the server prices the order */
   unitPriceCents: number;
   quantity: number;
+  /** Bundled dish photo for the checkout thumbnail (optional: carts saved before photos existed lack it) */
+  imagePath?: string | null;
 }
 
 interface CartState {
@@ -88,7 +90,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const found = s.lines.find((l) => l.menuItemId === item.id);
         const lines = found
           ? s.lines.map((l) => (l.menuItemId === item.id ? { ...l, quantity: Math.min(MAX_QUANTITY, l.quantity + 1) } : l))
-          : [...s.lines, { menuItemId: item.id, name: item.name, unitPriceCents: item.price_cents, quantity: 1 }];
+          : [...s.lines, { menuItemId: item.id, name: item.name, unitPriceCents: item.price_cents, quantity: 1, imagePath: item.image_path ?? null }];
         return { restaurant: { id: restaurant.id, name: restaurant.name, accent_colour: restaurant.accent_colour }, lines, checkoutKey: null };
       });
       // The new total, computed from the same state the guard used (sameRestaurant lines + 1)
@@ -102,7 +104,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const replaceWith = useCallback<CartValue["replaceWith"]>((restaurant, item) => {
     setState({
       restaurant: { id: restaurant.id, name: restaurant.name, accent_colour: restaurant.accent_colour },
-      lines: [{ menuItemId: item.id, name: item.name, unitPriceCents: item.price_cents, quantity: 1 }],
+      lines: [{ menuItemId: item.id, name: item.name, unitPriceCents: item.price_cents, quantity: 1, imagePath: item.image_path ?? null }],
       checkoutKey: null,
     });
   }, []);

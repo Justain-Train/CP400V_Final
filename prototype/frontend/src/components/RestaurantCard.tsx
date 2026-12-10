@@ -1,9 +1,11 @@
-// Restaurant card with fixed furniture (BRIEF 6): the restaurant's solid colour block holding a small capsule
-// (no food photos in the prototype), then name, and cuisine / time range / fee always in the same three slots.
+// Restaurant card with fixed furniture (BRIEF 6): a 16:9 hero (bundled stock photo over the restaurant's solid
+// colour block and capsule, which show while it loads or if it is missing/fails), then name, and cuisine / time
+// range / fee always in the same three slots. The hero box has a fixed aspect ratio, so nothing shifts.
 import { Link } from "react-router";
 import type { Restaurant } from "../lib/api";
 import { formatEta, formatMoney } from "../lib/format";
 import { Capsule } from "./Capsule";
+import { Photo } from "./Photo";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -23,8 +25,9 @@ export function RestaurantCard({ restaurant: r, to }: RestaurantCardProps) {
         "transition-[scale,border-color] duration-100 ease-enter hover:border-ink active:scale-[0.98] motion-reduce:active:scale-100"
       }
     >
-      <div className="relative h-36" style={{ backgroundColor: accent }} aria-hidden="true">
+      <div className="relative aspect-video overflow-hidden" style={{ backgroundColor: accent }}>
         <Capsule size="md" className="absolute bottom-5 left-5" />
+        <Photo src={r.image_path} alt={r.image_alt ?? ""} width={1200} height={800} />
       </div>
       <div className="p-5">
         <h3 className="truncate text-xl font-medium text-ink" title={r.name}>

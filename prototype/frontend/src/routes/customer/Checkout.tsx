@@ -10,6 +10,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { TextArea, TextField } from "../../components/Field";
 import { IconAlert, IconArrowLeft } from "../../components/icons";
 import { PageHeader } from "../../components/PageHeader";
+import { isPhotoPath, Photo } from "../../components/Photo";
 import { Skeleton } from "../../components/Skeleton";
 import { useToast } from "../../components/Toast";
 import { api, isApiError, type Quote } from "../../lib/api";
@@ -156,7 +157,15 @@ export function Checkout() {
             <ul className="mt-4 border-t border-hairline">
               {cart.lines.map((l) => (
                 <li key={l.menuItemId} className="flex min-h-20 flex-wrap items-center gap-x-6 gap-y-3 border-b border-hairline py-4">
-                  <span className="min-w-0 flex-1 basis-48 text-lead font-medium break-words">{l.name}</span>
+                  <span className="flex min-w-0 flex-1 basis-48 items-center gap-4">
+                    {isPhotoPath(l.imagePath) && (
+                      // Decorative: the dish name sits right beside it
+                      <span className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-grey-200">
+                        <Photo src={l.imagePath} alt="" width={640} height={640} />
+                      </span>
+                    )}
+                    <span className="min-w-0 text-lead font-medium break-words">{l.name}</span>
+                  </span>
                   <QuantityStepper name={l.name} quantity={l.quantity} disabled={placing} onChange={(n) => cart.setQuantity(l.menuItemId, n)} />
                   <span
                     className={cn(

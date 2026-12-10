@@ -10,6 +10,7 @@ download), print `PASS`/`FAIL` per check, and save screenshots. They run against
 | `b2c.mjs` | Customer flow: restaurants, search, menu and cart, checkout quote and retry, tracking, cancel, 403/404 pages, phone layout | `[screenshot-dir]` |
 | `staff.mjs` | Restaurant board, courier screens, admin tables at 1440 px and 390 px, reduced motion, small targets | `<screenshot-dir> <placed-order-id>` |
 | `staff2.mjs` | Row motion and reduced motion, 409 on double claim, layout shift on load, keyboard reach | `<placed-order-id> <accepted-order-id> [demo-password]` |
+| `photos.mjs` | Every restaurant card, menu header and dish photo loads with alt text, no CSP violations, no overflow or layout shift, reduced motion, `/images/` headers and 404s | `[screenshot-dir]` |
 | `make-orders.mjs` | Creates the two Spadina Noodle Bar orders `staff.mjs`/`staff2.mjs` need, through the normal API | none |
 | `config.mjs` | Shared settings (below) | |
 
@@ -21,6 +22,7 @@ Start the stack first (`cd prototype; docker compose up -d --build`). Then, from
 npm ci                      # installs playwright-core 1.65.2 from package-lock.json (needs internet once)
 node b1.mjs
 node b2c.mjs
+node photos.mjs
 node make-orders.mjs        # prints PLACED=<id> and ACCEPTED=<id>
 node staff.mjs out <PLACED id>
 node staff2.mjs <PLACED id> <ACCEPTED id>
@@ -43,5 +45,5 @@ registers a new customer each run, and every script leaves extra orders in the d
 Example for a stack on port 8081: `$env:BASE_URL = "http://localhost:8081"; node b1.mjs` (PowerShell) or
 `BASE_URL=http://localhost:8081 node b1.mjs` (Git Bash).
 
-Exit code: `b1.mjs` and `b2c.mjs` exit 1 when a check fails; `staff.mjs` and `staff2.mjs` print `n/m passed` (read it).
+Exit code: `b1.mjs`, `b2c.mjs` and `photos.mjs` exit 1 when a check fails; `staff.mjs` and `staff2.mjs` print `n/m passed` (read it).
 `node_modules/` and `out/` are not committed.

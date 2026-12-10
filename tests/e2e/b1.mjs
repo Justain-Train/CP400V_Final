@@ -17,7 +17,7 @@ async function newPage(opts = {}) {
 }
 
 const roles = [
-  { btn: "Sign in as Customer", url: "/restaurants", h1: "Restaurants", pill: "Customer" },
+  { btn: "Sign in as Customer", url: "/restaurants", h1: "What are you hungry for?", pill: "Customer" },
   { btn: "Sign in as Restaurant", url: "/restaurant", h1: "Incoming orders", pill: "Restaurant" },
   { btn: "Sign in as Courier", url: "/courier", h1: "Available deliveries", pill: "Courier" },
   { btn: "Sign in as Admin", url: "/admin/orders", h1: "All orders", pill: "Admin" },

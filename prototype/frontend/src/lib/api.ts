@@ -40,6 +40,9 @@ export interface Restaurant {
   eta_max_minutes: number;
   delivery_fee_cents: number;
   accent_colour: string;
+  /** Same-origin bundled stock photo (/images/...), or null: the colour block stands alone */
+  image_path?: string | null;
+  image_alt?: string | null;
 }
 
 export interface MenuItem {
@@ -47,6 +50,9 @@ export interface MenuItem {
   name: string;
   description: string | null;
   price_cents: number;
+  /** Same-origin bundled stock photo (/images/...), or null */
+  image_path?: string | null;
+  image_alt?: string | null;
 }
 
 export interface Menu {

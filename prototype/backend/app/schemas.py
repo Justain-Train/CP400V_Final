@@ -70,3 +70,32 @@ class QuoteIn(_In):
 
 class StatusIn(_In):
     status: Status
+
+
+# Response models (FR2). image_path is a same-origin path to a bundled stock photo (/images/...), or null when the
+# UI shows only the restaurant's colour block; image_alt is its alt text.
+class RestaurantOut(BaseModel):
+    id: int
+    name: str
+    cuisine: str
+    address: str
+    eta_min_minutes: int
+    eta_max_minutes: int
+    delivery_fee_cents: int
+    accent_colour: str
+    image_path: str | None = None
+    image_alt: str | None = None
+
+
+class MenuItemOut(BaseModel):
+    id: int
+    name: str
+    description: str | None
+    price_cents: int
+    image_path: str | None = None
+    image_alt: str | None = None
+
+
+class MenuOut(BaseModel):
+    restaurant: RestaurantOut
+    items: list[MenuItemOut]

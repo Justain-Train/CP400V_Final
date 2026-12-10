@@ -10,6 +10,9 @@ CREATE TABLE restaurants (
     eta_max_minutes     integer     NOT NULL,
     delivery_fee_cents  integer     NOT NULL CHECK (delivery_fee_cents >= 0),
     accent_colour       text        NOT NULL CHECK (accent_colour ~ '^#[0-9A-Fa-f]{6}$'),
+    -- Bundled stock photo served by the frontend's Nginx (no uploads, no external hosts); NULL = colour block only
+    image_path          text        NULL CHECK (image_path IS NULL OR image_path ~ '^/images/[a-z0-9-]+(/[a-z0-9-]+)*\.(jpg|png|webp)$'),
+    image_alt           text        NULL CHECK (length(image_alt) <= 300),
     created_at          timestamptz NOT NULL DEFAULT now(),
     CHECK (eta_max_minutes >= eta_min_minutes)
 );
@@ -33,6 +36,8 @@ CREATE TABLE menu_items (
     description    text        NOT NULL DEFAULT '' CHECK (length(description) <= 300),
     price_cents    integer     NOT NULL CHECK (price_cents > 0),
     available      boolean     NOT NULL DEFAULT true,
+    image_path     text        NULL CHECK (image_path IS NULL OR image_path ~ '^/images/[a-z0-9-]+(/[a-z0-9-]+)*\.(jpg|png|webp)$'),
+    image_alt      text        NULL CHECK (length(image_alt) <= 300),
     created_at     timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX menu_items_restaurant_idx ON menu_items (restaurant_id);

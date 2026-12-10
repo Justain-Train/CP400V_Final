@@ -10,13 +10,13 @@ export function Skeleton({ className }: { className?: string }) {
 export function RestaurantCardSkeleton() {
   return (
     <div aria-hidden="true" className="overflow-hidden rounded-card border border-hairline bg-surface">
-      <div className="h-36 bg-grey-200" />
+      <div className="aspect-video bg-grey-200" />
       <div className="p-5">
-        <Skeleton className="h-7 w-3/5" />
-        <div className="mt-4 grid grid-cols-3 gap-3">
-          <Skeleton className="h-5" />
-          <Skeleton className="h-5" />
-          <Skeleton className="h-5" />
+        <Skeleton className="h-[1.8rem] w-3/5" />
+        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3">
+          <Skeleton className="h-[1.225rem] w-20" />
+          <Skeleton className="h-[1.225rem] w-24" />
+          <Skeleton className="h-[1.225rem] w-20" />
         </div>
       </div>
     </div>

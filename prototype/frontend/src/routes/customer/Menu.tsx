@@ -8,8 +8,10 @@ import { Button, ButtonLink } from "../../components/Button";
 import { Capsule } from "../../components/Capsule";
 import { EmptyState, ErrorState } from "../../components/EmptyState";
 import { IconArrowLeft, IconPlus } from "../../components/icons";
+import { isPhotoPath, Photo } from "../../components/Photo";
 import { Skeleton } from "../../components/Skeleton";
 import { useToast } from "../../components/Toast";
+import { cn } from "../../lib/cn";
 import { api, isApiError, type Menu as MenuData, type MenuItem } from "../../lib/api";
 import { MAX_QUANTITY, useCart } from "../../lib/cart";
 import { formatEta, formatMoney, plural } from "../../lib/format";
@@ -112,7 +114,8 @@ export function Menu() {
           {!menu ? (
             <ul aria-hidden="true" className="mt-4 border-t border-hairline">
               {[0, 1, 2, 3, 4].map((i) => (
-                <li key={i} className="flex min-h-26 items-center gap-6 border-b border-hairline py-5">
+                <li key={i} className="flex min-h-26 items-center gap-4 border-b border-hairline py-5 sm:gap-6">
+                  <Skeleton className="size-18 shrink-0 rounded-field sm:size-26" />
                   <div className="flex-1">
                     <Skeleton className="h-6 w-1/2" />
                     <Skeleton className="mt-3 h-5 w-3/4" />
@@ -178,38 +181,68 @@ function BackLink() {
   );
 }
 
-/** The restaurant's colour block with its fixed facts. Text colour is picked for contrast on the block. */
+/** The restaurant's colour block with its fixed facts (text colour picked for contrast on the block), beside its
+ *  hero photo. Text never sits on the photo: on laptops the photo is its own panel to the right of the block, on
+ *  phones it sits above it. Without a photo the block stands alone with the large capsule. */
 function RestaurantHeader({ menu }: { menu: MenuData | null }) {
   if (!menu) {
+    // Holds the photo layout (every seeded restaurant has one) so the menu below doesn't move when it arrives
     return (
-      <div aria-hidden="true" className="flex min-h-64 flex-col justify-end gap-5 rounded-panel bg-grey-200 p-6 md:min-h-72 md:p-10">
-        <Skeleton className="h-12 w-2/3 bg-grey-300 md:h-16" />
-        <Skeleton className="h-6 w-1/2 bg-grey-300" />
+      <div aria-hidden="true" className="grid overflow-hidden rounded-panel bg-grey-200 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="flex min-h-64 flex-col justify-end gap-5 p-6 md:min-h-72 md:p-10">
+          <Skeleton className="h-12 w-2/3 bg-grey-300 md:h-16" />
+          <Skeleton className="h-6 w-1/2 bg-grey-300" />
+        </div>
+        <div className="order-first aspect-video bg-grey-300 md:order-none md:aspect-auto" />
       </div>
     );
   }
   const r = menu.restaurant;
   const { background, text, muted } = readableOn(r.accent_colour);
+  const hasPhoto = isPhotoPath(r.image_path);
   return (
-    <header className="relative flex min-h-64 flex-col justify-end gap-5 overflow-hidden rounded-panel p-6 md:min-h-72 md:p-10" style={{ backgroundColor: background, color: text }}>
-      <Capsule size="xl" className="absolute top-6 right-6 hidden md:inline-grid md:top-10 md:right-10" />
-      <Capsule size="md" className="absolute top-6 right-6 md:hidden" />
-      <h1 className="max-w-[18ch] pr-20 text-3xl font-normal md:pr-0 md:text-display">{r.name}</h1>
-      <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-base sm:flex sm:flex-wrap">
-        <Fact label="Cuisine" muted={muted}>
-          {r.cuisine}
-        </Fact>
-        <Fact label="Delivery time" muted={muted}>
-          <span className="font-mono">{formatEta(r.eta_min_minutes, r.eta_max_minutes)}</span>
-        </Fact>
-        <Fact label="Delivery fee" muted={muted}>
-          <span className="font-mono">{formatMoney(r.delivery_fee_cents)}</span>
-        </Fact>
-        <Fact label="Address" muted={muted} className="col-span-2">
-          {r.address}
-        </Fact>
-      </dl>
+    <header
+      className={cn("grid overflow-hidden rounded-panel", hasPhoto && "md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}
+      style={{ backgroundColor: background, color: text }}
+    >
+      <div className="relative flex min-h-64 flex-col justify-end gap-5 p-6 md:min-h-72 md:p-10">
+        {hasPhoto ? (
+          <Capsule size="md" className="absolute top-6 right-6 md:top-10 md:right-10" />
+        ) : (
+          <>
+            <Capsule size="xl" className="absolute top-6 right-6 hidden md:inline-grid md:top-10 md:right-10" />
+            <Capsule size="md" className="absolute top-6 right-6 md:hidden" />
+          </>
+        )}
+        <h1 className={cn("max-w-[18ch] pr-20 text-3xl font-normal", hasPhoto ? "lg:text-display" : "md:pr-0 md:text-display")}>{r.name}</h1>
+        <Facts r={r} muted={muted} />
+      </div>
+      {hasPhoto && (
+        // The panel keeps the block colour, so a slow or failed photo leaves a calm solid block, not a hole
+        <div className="relative order-first aspect-video md:order-none md:aspect-auto">
+          <Photo src={r.image_path} alt={r.image_alt ?? ""} width={1200} height={800} priority />
+        </div>
+      )}
     </header>
+  );
+}
+
+function Facts({ r, muted }: { r: MenuData["restaurant"]; muted: string }) {
+  return (
+    <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-base sm:flex sm:flex-wrap">
+      <Fact label="Cuisine" muted={muted}>
+        {r.cuisine}
+      </Fact>
+      <Fact label="Delivery time" muted={muted}>
+        <span className="font-mono">{formatEta(r.eta_min_minutes, r.eta_max_minutes)}</span>
+      </Fact>
+      <Fact label="Delivery fee" muted={muted}>
+        <span className="font-mono">{formatMoney(r.delivery_fee_cents)}</span>
+      </Fact>
+      <Fact label="Address" muted={muted} className="col-span-2">
+        {r.address}
+      </Fact>
+    </dl>
   );
 }
 
@@ -250,36 +283,44 @@ function DishRow({
   }, [quantity]);
 
   return (
-    <li className="flex min-h-26 flex-col gap-4 border-b border-hairline py-5 sm:flex-row sm:items-center sm:gap-6">
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-4 sm:justify-start">
-          <h3 className="text-lead font-medium break-words">{item.name}</h3>
-          <span className="shrink-0 font-mono text-base text-ink sm:hidden">{formatMoney(item.price_cents)}</span>
+    <li className="flex min-h-26 items-start gap-4 border-b border-hairline py-5 sm:items-center sm:gap-6">
+      {isPhotoPath(item.image_path) && (
+        // Fixed square so rows never shift; the neutral tile shows while loading or if the photo fails
+        <div className="relative size-18 shrink-0 overflow-hidden rounded-field bg-grey-200 sm:size-26">
+          <Photo src={item.image_path} alt={item.image_alt ?? ""} width={640} height={640} />
         </div>
-        {item.description && <p className="mt-1 max-w-[60ch] text-base text-grey-600">{item.description}</p>}
-      </div>
-      <span className="hidden w-20 shrink-0 text-right font-mono text-base sm:block">{formatMoney(item.price_cents)}</span>
-      <div className="w-36 shrink-0">
-        {quantity > 0 ? (
-          <QuantityStepper
-            ref={stepperRef}
-            name={item.name}
-            quantity={quantity}
-            onChange={onQuantity}
-            onIncrease={(b) => flyToCart(b)}
-          />
-        ) : (
-          <Button
-            ref={addRef}
-            variant="secondary"
-            className="w-36"
-            aria-label={`Add ${item.name}, ${formatMoney(item.price_cents)}`}
-            onClick={(e) => onAdd(e.currentTarget)}
-          >
-            <IconPlus />
-            Add
-          </Button>
-        )}
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-4 sm:justify-start">
+            <h3 className="text-lead font-medium break-words">{item.name}</h3>
+            <span className="shrink-0 font-mono text-base text-ink sm:hidden">{formatMoney(item.price_cents)}</span>
+          </div>
+          {item.description && <p className="mt-1 max-w-[60ch] text-base text-grey-600">{item.description}</p>}
+        </div>
+        <span className="hidden w-20 shrink-0 text-right font-mono text-base sm:block">{formatMoney(item.price_cents)}</span>
+        <div className="w-36 shrink-0">
+          {quantity > 0 ? (
+            <QuantityStepper
+              ref={stepperRef}
+              name={item.name}
+              quantity={quantity}
+              onChange={onQuantity}
+              onIncrease={(b) => flyToCart(b)}
+            />
+          ) : (
+            <Button
+              ref={addRef}
+              variant="secondary"
+              className="w-36"
+              aria-label={`Add ${item.name}, ${formatMoney(item.price_cents)}`}
+              onClick={(e) => onAdd(e.currentTarget)}
+            >
+              <IconPlus />
+              Add
+            </Button>
+          )}
+        </div>
       </div>
     </li>
   );

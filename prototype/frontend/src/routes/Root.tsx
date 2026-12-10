@@ -10,7 +10,9 @@ export function Root() {
       <CartProvider>
         <ToastProvider>
           <Outlet />
-          <ScrollRestoration />
+          {/* A fresh document load has location.key "default" on every page, so key those by path: a reload keeps
+              its own scroll, but a different page never inherits another page's position (it then jumped on load) */}
+          <ScrollRestoration getKey={(loc) => (loc.key === "default" ? loc.pathname : loc.key)} />
         </ToastProvider>
       </CartProvider>
     </AuthProvider>

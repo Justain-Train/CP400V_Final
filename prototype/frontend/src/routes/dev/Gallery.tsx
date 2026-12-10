@@ -59,8 +59,8 @@ export function Gallery() {
         <Button variant="quiet" onClick={() => toast("Couldn't reach Hatch. Try again.", { tone: "error" })}>Error toast</Button>
       </div>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <RestaurantCard restaurant={{ id: 1, name: "Spadina Noodle Bar", cuisine: "Noodles", address: "", eta_min_minutes: 25, eta_max_minutes: 35, delivery_fee_cents: 299, accent_colour: "#E8553D" }} />
-        <RestaurantCard restaurant={{ id: 2, name: "Danforth Souvlaki House and Late-Night Grill Extraordinaire", cuisine: "Greek and Mediterranean", address: "", eta_min_minutes: 20, eta_max_minutes: 30, delivery_fee_cents: 1249, accent_colour: "#1E9E6A" }} />
+        <RestaurantCard restaurant={{ id: 1, name: "Spadina Noodle Bar", cuisine: "Noodles", address: "", eta_min_minutes: 25, eta_max_minutes: 35, delivery_fee_cents: 299, accent_colour: "#E8553D", image_path: "/images/restaurants/spadina-noodle-bar.jpg", image_alt: "Bowls of noodle soup topped with chili oil, cilantro and scallions" }} />
+        <RestaurantCard restaurant={{ id: 2, name: "Danforth Souvlaki House and Late-Night Grill Extraordinaire", cuisine: "Greek and Mediterranean", address: "", eta_min_minutes: 20, eta_max_minutes: 30, delivery_fee_cents: 1249, accent_colour: "#1E9E6A", image_path: "/images/restaurants/missing.jpg", image_alt: "A photo that fails to load (fallback check)" }} />
         <RestaurantCardSkeleton />
       </div>
       <div><RowSkeleton /><RowSkeleton /></div>
