@@ -1,7 +1,7 @@
 # Hatch: local prototype (Appendix A)
 
-> Draft for the report's Appendix A, written from the files in this folder. Alex Ou owns the final wording.
-> Tags: **[PROTOTYPE]** = built and running here; **[PROPOSED]** = part of the cloud design (Figure 1) only.
+This README accompanies Appendix A of the group report. Two tags are used throughout: [PROTOTYPE] marks what is
+built and running in this folder, and [PROPOSED] marks what is part of the cloud design (Figure 1) only.
 
 ## A.1 What Hatch is
 
@@ -9,7 +9,7 @@ Hatch is the food delivery platform designed in the group report. Customers brow
 order; restaurants accept and prepare orders; couriers claim and deliver them; admins see all orders and users.
 
 This folder is the Phase 3 prototype: a simplified, local version of the proposed architecture in **exactly three
-Docker Compose containers** (one Nginx frontend, one backend, one PostgreSQL database), matching report Section 7. It
+Docker Compose containers** (one Nginx frontend, one backend, one PostgreSQL database), matching report Section 5. It
 shows (1) service communication, browser → Nginx → backend → PostgreSQL, (2) data that survives
 `docker compose down` / `up`, and (3) a real, checkable control for each security area where the report allows one.
 
@@ -81,6 +81,7 @@ changes, and digest pinning are [PROPOSED].
   `npm ci` to download the npm packages pinned in `frontend/package-lock.json`. After that the app runs offline;
   nothing is loaded from other sites at runtime.
 - Free host port 8080 (or any other port, see A.4 step 3).
+- Tested on macOS 27 (Apple silicon) with Docker Desktop, Docker Engine 29.8.0 and Docker Compose 5.5.1.
 
 ## A.4 Setup and run
 
