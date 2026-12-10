@@ -1,0 +1,10 @@
+# Keep secrets, local env and build output out of every build context
+**/secrets
+**/.env
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/.git
+**/.venv
+README.md

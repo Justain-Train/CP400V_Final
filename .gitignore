@@ -1,0 +1,26 @@
+evals/reports/
+__pycache__/
+*.pyc
+.env
+prototype/secrets/*.txt
+node_modules/
+
+evals/.venv/
+
+# AI tooling and planning docs (kept local, not committed)
+*.md
+.claude/
+.impeccable/
+.mcp.json
+skills-lock.json
+work/
+design/
+evals/
+.github/
+
+# ...except the docs that ship with the prototype
+!prototype/README.md
+!prototype/secrets/README.md
+!prototype/frontend/licenses/README.md
+!prototype/frontend/public/images/CREDITS.md
+!tests/e2e/README.md

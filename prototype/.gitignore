@@ -1,0 +1,7 @@
+# Generated secrets (scripts/generate-secrets.*) and local env never leave this machine
+secrets/*.txt
+.env
+node_modules/
+dist/
+__pycache__/
+*.pyc

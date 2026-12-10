@@ -1,0 +1,7 @@
+# Host-side test suite (tests/smoke_test.py). Python 3.10+; everything else is the standard library.
+# Direct and transitive dependencies are pinned (AGENTS.md rule 3).
+requests==2.34.2
+urllib3==2.8.0
+charset-normalizer==3.5.3
+idna==3.21
+certifi==2026.11.20

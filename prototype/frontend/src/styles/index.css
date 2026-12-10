@@ -1,0 +1,180 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+/*
+ * Hatch design tokens (Tailwind v4 theme). Source: design/BRIEF.md and design/DIRECTION.md.
+ * Contrast (on canvas #F7F6F3): ink 17.3:1, grey-700 10:1, grey-600 7.2:1, grey-500 5.1:1 (lowest allowed for text),
+ * grey-400 3.35:1 (UI borders only, never text), hairline is decorative only.
+ */
+@theme {
+  /* Neutral core */
+  --color-*: initial;
+  --color-canvas: #f7f6f3;
+  --color-surface: #ffffff;
+  --color-ink: #121212;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-hairline: #d9d7d1;
+  --color-grey-50: #f2f1ed;
+  --color-grey-100: #efede8;
+  --color-grey-200: #e4e2dc;
+  --color-grey-300: #d9d7d1;
+  --color-grey-400: #8a867f;
+  --color-grey-500: #6b6862;
+  --color-grey-600: #55524c;
+  --color-grey-700: #3f3d39;
+  --color-grey-900: #121212;
+
+  /* Meaning (text-safe on canvas and surface) */
+  --color-danger: #b3261e;
+  --color-danger-tint: #fbeae8;
+  --color-success: #1f6b3a;
+
+  /* The capsule: the only gradient in the app. Never behind text. */
+  --color-capsule-pink: #f7a8c8;
+  --color-capsule-lime: #c8f06a;
+  --color-capsule-yellow: #f4e66b;
+  --color-capsule-lavender: #c9b8f5;
+
+  /* Type: one grotesk family; mono only for timestamps, order numbers and money columns */
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
+
+  /* Fixed rem scale (Operate mode). Nothing below 14px; body is 16px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.45;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.2;
+  --text-xl--letter-spacing: -0.015em;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.1;
+  --text-2xl--letter-spacing: -0.025em;
+  --text-3xl: 2.75rem;
+  --text-3xl--line-height: 1.05;
+  --text-3xl--letter-spacing: -0.03em;
+  --text-display: 4rem;
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
+
+  /* Radii */
+  --radius-field: 0.875rem;
+  --radius-card: 1.5rem;
+  --radius-panel: 2rem;
+  --radius-pill: 999px;
+
+  /* Depth: soft, offset, used on the capsule and lifted panels only */
+  --shadow-capsule: 0 18px 36px -18px rgb(18 18 18 / 0.35);
+  --shadow-lift: 0 12px 32px -20px rgb(18 18 18 / 0.25);
+
+  /* Motion curves (DIRECTION.md): responding/entering, and moving across the screen */
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.45, 1);
+
+  --breakpoint-xs: 26rem;
+}
+
+/* Motion durations (DIRECTION.md). Tailwind's duration-100/200/300 utilities match these. */
+:root {
+  --dur-press: 100ms;
+  --dur-small: 200ms;
+  --dur-exit: 150ms;
+  --dur-move: 300ms;
+  --capsule-gradient: linear-gradient(
+    100deg,
+    var(--color-capsule-pink),
+    var(--color-capsule-lime) 45%,
+    var(--color-capsule-yellow) 70%,
+    var(--color-capsule-lavender)
+  );
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-grey-400) var(--color-canvas);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    caret-color: var(--color-ink);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-capsule-lavender);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  /* Links in running text are underlined (WCAG 1.4.1): colour alone never marks a link. Nav, card and
+     button-styled links opt out with no-underline and carry other cues (pill shape, border, icon, position). */
+  a {
+    text-decoration-line: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  /* Numerals in data never jitter */
+  .font-mono,
+  time,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* The capsule object */
+@utility capsule {
+  background: var(--capsule-gradient);
+  border-radius: var(--radius-pill);
+  box-shadow:
+    inset 0 0 0 1px rgb(18 18 18 / 0.08),
+    var(--shadow-capsule);
+}
+
+/* Signature move: the capsule travels between stops. Transform only, interruptible (transition). */
+@utility capsule-travel {
+  transition: transform var(--dur-move) var(--ease-move);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The drawn part of the path follows the capsule with the same timing */
+@utility capsule-travel-line {
+  transition: stroke-dashoffset var(--dur-move) var(--ease-move);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Headings focused programmatically after navigation are not controls: no ring */
+@layer base {
+  h1[tabindex="-1"]:focus,
+  main[tabindex="-1"]:focus {
+    outline: none;
+  }
+}

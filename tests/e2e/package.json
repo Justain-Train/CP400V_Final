@@ -1,0 +1,14 @@
+{
+  "name": "hatch-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser checks for the Hatch prototype (headless local Chrome via playwright-core). Not submitted.",
+  "type": "module",
+  "scripts": {
+    "b1": "node b1.mjs",
+    "b2c": "node b2c.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}
